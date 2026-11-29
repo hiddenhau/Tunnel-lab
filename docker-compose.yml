@@ -1,0 +1,71 @@
+networks:
+  net1:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.1.0/24
+  net2:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.2.0/24
+  net3:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.3.0/24
+
+services:
+  attacker:
+    build: ./attacker
+    container_name: attacker
+    hostname: attacker
+    networks:
+      net1:
+        ipv4_address: 10.10.1.10
+    tty: true
+    stdin_open: true
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+
+  pivot1:
+    build: ./pivot1
+    container_name: pivot1
+    hostname: pivot1
+    networks:
+      net1:
+        ipv4_address: 10.10.1.20
+      net2:
+        ipv4_address: 10.10.2.10
+    tty: true
+    stdin_open: true
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun
+
+  pivot2:
+    build: ./pivot2
+    container_name: pivot2
+    hostname: pivot2
+    networks:
+      net2:
+        ipv4_address: 10.10.2.20
+      net3:
+        ipv4_address: 10.10.3.10
+    tty: true
+    stdin_open: true
+    cap_add:
+      - NET_ADMIN
+
+  target:
+    build: ./target
+    container_name: target
+    hostname: target
+    networks:
+      net3:
+        ipv4_address: 10.10.3.20
+    tty: true
+    stdin_open: true
