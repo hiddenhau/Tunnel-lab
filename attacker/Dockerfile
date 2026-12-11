@@ -27,13 +27,13 @@ RUN CHISEL_VER=$(curl -s https://api.github.com/repos/jpillora/chisel/releases/l
     && mv /tmp/chisel /usr/local/bin/chisel \
     && chmod +x /usr/local/bin/chisel
 
-# Ligolo-ng (proxy + agent) từ GitHub releases — giữ đúng tên upstream
+# Ligolo-ng (proxy + agent) từ GitHub releases
 RUN LIG_VER=$(curl -s https://api.github.com/repos/nicocha30/ligolo-ng/releases/latest | grep '"tag_name"' | cut -d'"' -f4 | tr -d 'v') \
     && wget -q "https://github.com/nicocha30/ligolo-ng/releases/download/v${LIG_VER}/ligolo-ng_proxy_${LIG_VER}_linux_amd64.tar.gz" -O /tmp/proxy.tar.gz \
     && wget -q "https://github.com/nicocha30/ligolo-ng/releases/download/v${LIG_VER}/ligolo-ng_agent_${LIG_VER}_linux_amd64.tar.gz" -O /tmp/agent.tar.gz \
     && tar xzf /tmp/proxy.tar.gz -C /tmp && tar xzf /tmp/agent.tar.gz -C /tmp \
-    && mv /tmp/proxy /usr/local/bin/proxy && mv /tmp/agent /usr/local/bin/agent \
-    && chmod +x /usr/local/bin/proxy /usr/local/bin/agent
+    && mv /tmp/proxy /usr/local/bin/ligolo-proxy && mv /tmp/agent /usr/local/bin/ligolo-agent \
+    && chmod +x /usr/local/bin/ligolo-proxy /usr/local/bin/ligolo-agent
 
 # proxychains config
 COPY proxychains4.conf /etc/proxychains4.conf
